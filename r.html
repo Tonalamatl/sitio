@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 10-dic-2026 · Relaciones: la página del enlace para que la otra persona
+     ponga su fecha (`backend/src/rutas/reto.ts`).
+     · El código va después de «#»: el navegador no se lo manda a este sitio,
+       sólo esta página a la API.
+     · Sin buscadores ni cookies. Lo que contestó se guarda sólo en este
+       navegador, para volver a verlo sin escribir la fecha otra vez.
+     · Todo lo que llega se pinta como texto (`textContent`), nunca como HTML.
+     · La paleta es la nueva, «Noche wasabi»: sin colores de códice (Memo, 10-dic).
+     · `tonalamatl-api` lo pone `make sitio-vinculo-api` con la URL de prod. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="tonalamatl-api" content="https://62a2rppez2.execute-api.us-east-1.amazonaws.com">
+<meta name="theme-color" content="#0F0D18">
+<title>Tonalamatl · ¿Qué tanto chocan?</title>
+<style>
+  @font-face { font-family: 'Anton'; src: url('/assets/fuentes/anton-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'DM Sans'; font-weight: 400; src: url('/assets/fuentes/dm-sans-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'DM Sans'; font-weight: 700; src: url('/assets/fuentes/dm-sans-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Space Mono'; font-weight: 700; src: url('/assets/fuentes/space-mono-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+  /* 20-dic-2026 · obsidiana y oro, como la app: letra marfil sobre lo oscuro
+     y letra oscura sólo sobre el oro. */
+  :root { --mag: #4A1C78; --per: #FF7A6B; --noche: #0C0E1C; --noche2: #161A30; --was: #E9C46A; --azu: #4FD1C5;
+    --marfil: #F4EFE6; --borde: #2B3052;
+    --tit: 'Anton', Impact, sans-serif; --txt: 'DM Sans', Helvetica, Arial, sans-serif; --mono: 'Space Mono', monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--noche); color: var(--marfil); }
+  body { font-family: var(--txt); -webkit-text-size-adjust: 100%; }
+  main { max-width: 520px; margin: 0 auto; }
+  .T { font-family: var(--tit); font-weight: 400; text-transform: uppercase; line-height: .96; letter-spacing: .3px; margin: 0; color: var(--was); }
+  .ceja { font: 700 11px/1.2 var(--txt); letter-spacing: .14em; text-transform: uppercase; }
+  .campo { padding: 26px 20px 28px; }
+  .mag { background: linear-gradient(140deg, #5B1E8C, #3A1462 60%, #26104A); color: var(--marfil); border-bottom: 1px solid var(--was); }
+  .per { background: var(--noche2); color: var(--marfil); border-left: 4px solid var(--per); }
+  .st { width: 120px; height: 120px; object-fit: contain; }
+  .par { display: flex; justify-content: center; margin: 10px 0 4px; }
+  .par img:first-child { transform: rotate(-10deg); }
+  .par img:last-child { transform: rotate(10deg); margin-left: -30px; margin-top: 14px; }
+  .frase { background: var(--noche); color: var(--marfil); font: 700 18px/1.3 var(--txt); padding: 13px 15px; border-radius: 14px; margin-top: 14px; transform: rotate(-1deg); }
+  label { display: block; font: 700 16px var(--txt); margin: 18px 0 8px; }
+  input { font: 700 17px var(--txt); padding: 13px 14px; border: 1px solid var(--borde); border-radius: 14px; background: var(--noche2); color: var(--marfil); width: 100%; }
+  .btn { display: block; width: 100%; margin-top: 18px; border: 0; border-radius: 99px; padding: 15px 18px;
+    font: 700 16px var(--txt); text-align: center; cursor: pointer; text-decoration: none; box-shadow: 0 8px 22px #0007; }
+  .was { background: #F1DE9B; color: var(--noche); }
+  .lin { background: none; color: var(--marfil); border: 1px solid var(--was); box-shadow: none; }
+  .nota { font: 13px/1.45 var(--txt); color: #B9B6CC; margin-top: 12px; }
+  .error { font: 700 14px/1.45 var(--txt); color: var(--per); margin-top: 12px; }
+  .q { background: var(--noche2); border: 1px solid var(--borde); border-radius: 18px; padding: 14px 16px; margin-top: 10px; cursor: pointer; }
+  .q .p { font: 700 15px var(--txt); }
+  .q .r { font-family: var(--tit); font-size: 30px; color: var(--was); text-transform: uppercase; margin-top: 6px; min-height: 34px; }
+  .q .r.dos { color: var(--azu); }
+  .q .tapa { font: 700 13px var(--mono); color: #B9B6CC; margin-top: 8px; }
+  .sticker { border-radius: 16px; border: 1px solid var(--borde); border-left: 4px solid var(--per); box-shadow: 0 8px 22px #0007; padding: 12px 14px; font: 700 16px/1.3 var(--txt);
+    background: var(--noche2); color: var(--marfil); margin-top: 12px; }
+  .sticker:nth-child(odd) { transform: rotate(-.6deg); } .sticker:nth-child(even) { transform: rotate(.5deg); }
+  .previa { padding: 4px 20px 0; }
+  .previa .ceja { color: var(--per); margin-top: 6px; }
+  .borroso { filter: blur(5px); user-select: none; pointer-events: none; }
+  .tiendas { display: flex; gap: 10px; }
+  .tiendas a { flex: 1; }
+  .aviso { text-align: center; padding: 80px 20px; font: 700 17px/1.4 var(--txt); }
+  .pop { animation: pop .18s ease-out; }
+  @keyframes pop { 0% { transform: scale(.9) } 60% { transform: scale(1.05) } 100% { transform: scale(1) } }
+  [hidden] { display: none !important; }
+</style>
+<script src="/medida.js?v=5eefb6c406"></script>
+</head>
+<body>
+<main>
+  <div id="cargando" class="aviso"><span id="txt-cargando"></span></div>
+  <div id="noHay" class="aviso" hidden><span id="txt-nohay"></span></div>
+  <div id="falla" class="aviso" hidden><span id="txt-falla"></span></div>
+
+  <section id="pide" hidden>
+    <div class="campo mag">
+      <div class="par"><img class="st" id="st-dueno" alt=""></div>
+      <h1 class="T" id="titulo" style="font-size:44px;text-align:center"></h1>
+    </div>
+    <!-- 20-dic-2026 · lo que le espera, borroso, ANTES de pedirle la fecha. -->
+    <div class="previa" id="previa" aria-hidden="true">
+      <div class="ceja" id="txt-previa"></div>
+      <div class="borroso" id="previa-flags"></div>
+    </div>
+    <form class="campo" id="forma">
+      <label for="f" id="l-fecha"></label>
+      <input type="date" id="f" required min="0001-01-01" max="2100-12-31">
+      <label for="n" id="l-nombre"></label>
+      <input type="text" id="n" maxlength="30" autocomplete="given-name" required>
+      <label for="h" id="l-hora"></label>
+      <input type="time" id="h">
+      <button type="submit" class="btn was" id="leer"></button>
+      <p class="nota" id="txt-nota"></p>
+      <p class="error" id="error" hidden></p>
+    </form>
+  </section>
+
+  <article id="lectura" hidden>
+    <div class="campo per">
+      <div class="ceja" id="pareja"></div>
+      <div class="par"><img class="st" id="st-a" alt=""><img class="st" id="st-b" alt=""></div>
+      <h1 class="T pop" id="arquetipo" style="font-size:44px;text-align:center"></h1>
+      <div class="frase" id="frase"></div>
+    </div>
+    <section class="campo">
+      <h2 class="T" style="font-size:34px;color:var(--was)" id="h-quien"></h2>
+      <p class="nota" id="txt-adivina"></p>
+      <div id="quien"></div>
+      <h2 class="T" style="font-size:28px;color:var(--per);margin-top:26px" id="h-flags"></h2>
+      <div id="flags"></div>
+      <div class="borroso" id="mas"></div>
+      <p style="font:700 16px/1.4 var(--txt);margin-top:18px" id="txt-app"></p>
+      <div class="tiendas">
+        <a class="btn was" id="a-ios" href="https://apps.apple.com/app/id6820837889">App Store</a>
+        <a class="btn was" id="a-play" href="https://play.google.com/store/apps/details?id=app.tonalamatl.ce">Google Play</a>
+      </div>
+      <a class="btn lin" id="devuelve" href="https://tonalamatl.app/"></a>
+    </section>
+  </article>
+</main>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    es: {
+      cargando: 'Un momento…', nohay: 'Este enlace ya no funciona. Pídele a quien te lo mandó uno nuevo.',
+      falla: 'No se pudo abrir. Inténtalo de nuevo en un momento.',
+      titulo: '{n} comparó sus signos Mexicas contigo',
+      fecha: 'Pon tu fecha de nacimiento', nombre: '¿Cómo te dice {n}?', hora: 'La hora, si la sabes (no hace falta)',
+      leer: 'Ver mis 3 red flags y responderle',
+      previa: 'Tus 3 red flags con {n}',
+      nota: '{n} verá la lectura de los dos y tu signo. Tu fecha no se le muestra a nadie.',
+      revisa: 'Revisa tu fecha y cómo te dicen.', muchas: 'Este enlace se usó muchas veces hoy. Inténtalo mañana.',
+      quien: '¿Quién es quién?', adivina: 'Adivinen antes de tocar.', tapa: 'TOCA PARA VER',
+      flags: 'Una red flag de cada quien',
+      app: 'Tus otras {m} red flags, dónde chocan y tu Carta Natal completa están en la app (7 días gratis).',
+      devuelve: 'Hazle lo mismo a alguien más'
+    },
+    en: {
+      cargando: 'One moment…', nohay: 'This link doesn’t work anymore. Ask the person who sent it for a new one.',
+      falla: 'This couldn’t be opened. Please try again in a moment.',
+      titulo: '{n} compared your Mexica signs',
+      fecha: 'Enter your birthday', nombre: 'What does {n} call you?', hora: 'Your birth time, if you know it (optional)',
+      leer: 'See my 3 red flags & reply',
+      previa: 'Your 3 red flags with {n}',
+      nota: '{n} will see the reading for both of you and your sign. Your birthday isn’t shown to anyone.',
+      revisa: 'Please check your birthday and your name.', muchas: 'This link has been used a lot today. Please try again tomorrow.',
+      quien: 'Who’s who?', adivina: 'Guess before you tap.', tapa: 'TAP TO REVEAL',
+      flags: 'One red flag each',
+      app: 'Your other {m} red flags, where you clash and your full birth reading are in the app (7 days free).',
+      devuelve: 'Try it on someone else'
+    }
+  };
+  var q = new URLSearchParams(location.search);
+  var idioma = q.get('en') !== null || (q.get('idioma') || '') === 'en' || (!q.get('idioma') && /^en\b/i.test(navigator.language || '')) ? 'en' : 'es';
+  var t = T[idioma];
+  document.documentElement.lang = idioma;
+  var $ = function (id) { return document.getElementById(id); };
+  var pon = function (id, x) { $(id).textContent = x; };
+  function muestra(id) { ['cargando', 'noHay', 'falla', 'pide', 'lectura'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function el(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+  var SIGNOS = ['Tzipahtli', 'Ehekatl', 'Kalli', 'Kuehtzpallin', 'Kowatl', 'Mikiztli', 'Matzatl', 'Toxtli', 'Atl', 'Itzkuintli',
+    'Otzohmatli', 'Malinalli', 'Akatl', 'Yowalmitzi', 'Kwauhtli', 'Kotzkakwauhtli', 'Ollin', 'Tekpatl', 'Kiawitl', 'Xoxitl'];
+  function sticker(img, signo) { if (SIGNOS.indexOf(signo) >= 0) img.src = '/assets/stickers/' + signo + '.png'; else img.hidden = true; }
+  pon('txt-cargando', t.cargando); pon('txt-nohay', t.nohay); pon('txt-falla', t.falla);
+  pon('l-fecha', t.fecha); pon('l-hora', t.hora); pon('leer', t.leer);
+  pon('h-quien', t.quien); pon('txt-adivina', t.adivina); pon('h-flags', t.flags); pon('devuelve', t.devuelve);
+
+  function api() {
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (local && q.get('api')) return q.get('api').replace(/\/+$/, '');
+    return (document.querySelector('meta[name="tonalamatl-api"]').content || '').replace(/\/+$/, '');
+  }
+  var codigo = location.hash.replace(/^#/, '').toUpperCase();
+  if (!/^[A-HJKMNP-Z2-9]{6}$/.test(codigo) || !api()) { muestra('noHay'); return; }
+  /* 20-dic-2026 · la atribución en las tiendas, para medir de dónde llega
+     quien instala desde una Relación compartida (el K-factor de r.html). En
+     Play, el `referrer` llega a la app (Install Referrer); en App Store, `ct`. */
+  var utm = 'utm_source=relaciones_share&utm_medium=web&utm_campaign=r&utm_content=' + codigo;
+  $('a-play').href = 'https://play.google.com/store/apps/details?id=app.tonalamatl.ce&' + utm +
+    '&referrer=' + encodeURIComponent(utm);
+  $('a-ios').href = 'https://apps.apple.com/app/id6820837889?' + utm + '&ct=relaciones_share_' + codigo;
+  var guardada = null;
+  try { guardada = JSON.parse(localStorage.getItem('reto-' + codigo) || 'null'); } catch (e) { /* sin almacenamiento */ }
+
+  function pinta(v) {
+    var a = v.personas[0], b = v.personas[1];
+    pon('pareja', a.nombre + ' + ' + b.nombre);
+    sticker($('st-a'), a.signo); sticker($('st-b'), b.signo);
+    pon('arquetipo', v.arquetipo.nombre); pon('frase', v.arquetipo.frase);
+    var c = $('quien'); c.textContent = '';
+    v.quien.forEach(function (x) {
+      var d = el('div', 'q'); d.appendChild(el('div', 'p', x.pregunta));
+      var r = el('div', 'r' + (x.quien === 'los-dos' ? ' dos' : '')); d.appendChild(r);
+      var tapa = el('div', 'tapa', t.tapa); d.appendChild(tapa);
+      d.addEventListener('click', function () { r.textContent = x.texto; r.classList.add('pop'); tapa.remove(); }, { once: true });
+      c.appendChild(d);
+    });
+    var f = $('flags'); f.textContent = '';
+    [[a, v.banderas.a], [b, v.banderas.b]].forEach(function (p) {
+      (p[1] || []).forEach(function (txt) { var s = el('div', 'sticker'); var n = el('b', null, p[0].nombre + ': '); s.appendChild(n); s.appendChild(document.createTextNode(txt)); f.appendChild(s); });
+    });
+    var m = $('mas'); m.textContent = '';
+    for (var i = 0; i < Math.min(3, v.mas || 3); i++) m.appendChild(el('div', 'sticker', 'Xxxxx xxxxxxx xx xxxx xxxxxxx. Xxx xxxxx xxxxxx.'));
+    pon('txt-app', t.app.replace('{m}', String(v.mas || 0)));
+    muestra('lectura');
+    window.scrollTo(0, 0);
+  }
+  function contesta(f, h, n) {
+    $('error').hidden = true;
+    return fetch(api() + '/v1/reto/' + codigo, {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ f: f, nombre: n, idioma: idioma, ...(h ? { h: h } : {}) })
+    }).then(function (r) {
+      if (r.status === 400 || r.status === 429) { $('error').textContent = r.status === 400 ? t.revisa : t.muchas; $('error').hidden = false; muestra('pide'); return null; }
+      if (r.status === 404) { muestra('noHay'); return null; }
+      if (!r.ok) throw new Error('estado ' + r.status);
+      return r.json();
+    }).then(function (v) {
+      if (!v) return;
+      try { localStorage.setItem('reto-' + codigo, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ }
+      pinta(v);
+    });
+  }
+  $('forma').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = $('f').value, h = $('h').value, n = $('n').value.trim();
+    if (!f || !n) return;
+    contesta(f, h, n).catch(function () { muestra('falla'); });
+  });
+  if (guardada && guardada.personas) { pinta(guardada); return; }
+  fetch(api() + '/v1/reto/' + codigo + '?idioma=' + idioma, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' })
+    .then(function (r) {
+      if (r.status === 404) { muestra('noHay'); return null; }
+      if (!r.ok) throw new Error('estado ' + r.status);
+      return r.json();
+    })
+    .then(function (g) {
+      if (!g) return;
+      pon('titulo', t.titulo.replace('{n}', g.nombre));
+      pon('l-nombre', t.nombre.replace('{n}', g.nombre));
+      pon('txt-nota', t.nota.replace('{n}', g.nombre));
+      pon('txt-previa', t.previa.replace('{n}', g.nombre));
+      var pf = $('previa-flags'); pf.textContent = '';
+      for (var k = 0; k < 3; k++) pf.appendChild(el('div', 'sticker', 'Xxxxx xxxxxxx xx xxxx xxxxxxx. Xxx xxxxx xxxxxx.'));
+      sticker($('st-dueno'), g.signo);
+      muestra('pide');
+    })
+    .catch(function () { muestra('falla'); });
+})();
+</script>
+</body>
+</html>
