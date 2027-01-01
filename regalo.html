@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 2-dic-2026 · La lectura que alguien regaló.
+     · El código va después de «#»: el navegador no se lo manda a este sitio,
+       sólo esta página a la API.
+     · Sin buscadores ni cookies. La fecha se guarda sólo en este navegador,
+       para volver a abrir la lectura sin escribirla otra vez.
+     · Todo lo que llega se pinta como texto (`textContent`), nunca como HTML.
+     · `tonalamatl-api` lo pone `make sitio-vinculo-api` con la URL de prod. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="tonalamatl-api" content="https://62a2rppez2.execute-api.us-east-1.amazonaws.com">
+<title>Tonalamatl · Un regalo para ti</title>
+<style>
+  :root {
+    --tinta: #17130F; --papel: #FBF8F3; --papel2: #F2ECE2; --linea: #E2D9CA;
+    --oro: #8A6420; --tenue: #6B6052; --texto2: #443C33; --obs: #1B1713; --obs2: #2A231C;
+    --sobreObs: #E8DED0; --sobreObsTenue: #A89C8A; --realce: #FDF6E6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--papel); color: var(--tinta); }
+  body { font-family: Georgia, 'Times New Roman', serif; -webkit-text-size-adjust: 100%; }
+  .barra { background: var(--obs); color: var(--sobreObs); text-align: center; padding: 16px; font-size: 21px; }
+  main { max-width: 560px; margin: 0 auto; padding: 26px 18px 40px; }
+  .ceja, .tit { font: 700 10.5px/1.2 Helvetica, Arial, sans-serif; letter-spacing: 1.35px; color: var(--oro); text-transform: uppercase; }
+  h1 { font-weight: 400; font-size: 32px; line-height: 1.12; letter-spacing: -.6px; margin: 8px 0 14px; overflow-wrap: anywhere; }
+  h2 { font-weight: 400; font-size: 23px; line-height: 1.22; margin: 30px 0 4px; }
+  .bajada { font: 13px/1.4 Helvetica, Arial, sans-serif; color: var(--tenue); margin: 0 0 12px; }
+  p { font-size: 16px; line-height: 1.5; color: var(--texto2); margin: 0; }
+  .sans { font-family: Helvetica, Arial, sans-serif; }
+  .bloque { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 15px 16px; margin: 0 0 10px; }
+  .bloque .tit { margin-bottom: 8px; }
+  .animal { font-size: 18px; margin: 0 0 6px; }
+  .animal small { font: 12.5px Helvetica, Arial, sans-serif; color: var(--tenue); margin-left: 8px; }
+  .persona { padding: 12px 0; border-top: 1px solid var(--linea); }
+  .persona:first-of-type { border-top: 0; }
+  .persona { display: flex; gap: 12px; }
+  .persona img { width: 42px; height: 42px; object-fit: contain; flex: none; }
+  .persona h3 { font-weight: 400; font-size: 18px; margin: 0 0 5px; }
+  .razon { font: 13px/1.45 Helvetica, Arial, sans-serif; color: var(--tenue); margin-top: 6px; }
+  .razon b { color: var(--oro); }
+  form { margin-top: 18px; }
+  label { display: block; font: 13px Helvetica, Arial, sans-serif; color: var(--tenue); margin: 14px 0 6px; }
+  input { font: 17px Helvetica, Arial, sans-serif; padding: 12px; border: 1px solid #cfc4b4; border-radius: 10px; background: #fff; color: var(--tinta); width: 100%; }
+  button, .boton { display: inline-block; margin-top: 18px; background: var(--obs); color: var(--sobreObs); text-decoration: none; border: 0;
+    font: 16px/1 Helvetica, Arial, sans-serif; padding: 16px 22px; border-radius: 26px; width: 100%; text-align: center; cursor: pointer; }
+  .nota { font: 12.5px/1.45 Helvetica, Arial, sans-serif; color: var(--tenue); margin-top: 12px; }
+  .error { font: 14px/1.45 Helvetica, Arial, sans-serif; color: #944C3A; margin-top: 12px; }
+  .crea { margin-top: 30px; text-align: center; background: var(--realce); border: 1px solid #ECDCB6; border-radius: 16px; padding: 20px 18px; }
+  .crea h2 { margin: 0 0 8px; }
+  .tiendas { display: flex; gap: 10px; margin-top: 16px; }
+  .tiendas a { flex: 1; margin-top: 0; padding: 14px 10px; }
+  .aviso { text-align: center; padding: 60px 0; }
+  [hidden] { display: none !important; }
+</style>
+<script src="/medida.js?v=5eefb6c406"></script>
+</head>
+<body>
+<div class="barra">Tonalamatl</div>
+<main>
+  <div id="cargando" class="aviso"><p id="txt-cargando"></p></div>
+  <div id="noHay" class="aviso" hidden><p id="txt-nohay"></p></div>
+  <div id="falla" class="aviso" hidden><p id="txt-falla"></p></div>
+  <section id="pide" hidden>
+    <div class="ceja" id="ceja"></div>
+    <h1 id="titulo"></h1>
+    <p id="invita"></p>
+    <form id="forma">
+      <label for="f" id="l-fecha"></label>
+      <input type="date" id="f" required min="0001-01-01" max="2100-12-31">
+      <label for="h" id="l-hora"></label>
+      <input type="time" id="h">
+      <button type="submit" id="leer"></button>
+      <p class="nota" id="txt-nota"></p>
+      <p class="error" id="error" hidden></p>
+    </form>
+  </section>
+  <article id="lectura" hidden>
+    <div class="ceja" id="ceja2"></div>
+    <h1 id="signos"></h1>
+    <div id="bloques"></div>
+    <section class="crea">
+      <h2 id="h-crea"></h2>
+      <p id="txt-crea"></p>
+      <div class="tiendas">
+        <a class="boton" href="https://apps.apple.com/app/id6820837889">App Store</a>
+        <a class="boton" href="https://play.google.com/store/apps/details?id=app.tonalamatl.ce">Google Play</a>
+      </div>
+    </section>
+  </article>
+</main>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    es: {
+      cargando: 'Abriendo tu regalo…', nohay: 'Este enlace no es válido. Revísalo con quien te lo mandó.',
+      falla: 'No se pudo abrir el regalo. Inténtalo de nuevo en un momento.',
+      ceja: 'Un regalo para ti', de: '{n} te regaló tu lectura de nacimiento', sinNombre: 'Te regalaron tu lectura de nacimiento',
+      invita: 'Pon tu fecha de nacimiento y lee lo que trae tu signo: tus cualidades, cómo amas, qué te recarga y con quién te llevas.',
+      fecha: 'Tu fecha de nacimiento', hora: 'La hora, si la sabes', leer: 'Leer mi lectura',
+      nota: 'El regalo es la lectura de una fecha: la primera que pongas se queda.',
+      otra: 'Este regalo ya se abrió con otra fecha. Escribe la misma fecha y hora de la primera vez.',
+      agotado: 'Este regalo ya se abrió muchas veces. Para seguir leyendo, descarga la app.',
+      ceja2: 'Tu lectura de nacimiento', tonal: 'Tu Tonal', tonalB: 'Lo que eres por dentro',
+      xiuh: 'Tu Xiuhtonal', xiuhB: 'Lo que llevas al mundo',
+      crea: 'Lleva tu lectura contigo', creaTexto: 'En la app de Tonalamatl ves cada día cómo se cruza con tu signo, y la lectura de tu gente.'
+    },
+    en: {
+      cargando: 'Opening your gift…', nohay: 'This link isn’t valid. Please check it with the person who sent it.',
+      falla: 'The gift couldn’t be opened. Please try again in a moment.',
+      ceja: 'A gift for you', de: '{n} gave you your birth reading', sinNombre: 'Someone gave you your birth reading',
+      invita: 'Enter your birth date to read what your sign brings: your strengths, how you love, what recharges you and who you get along with.',
+      fecha: 'Your date of birth', hora: 'Your birth time, if you know it', leer: 'See my reading',
+      nota: 'This gift is the reading for one date: the first date you enter is the one it keeps.',
+      otra: 'This gift was already opened with a different date. Please enter the same date and time you used the first time.',
+      agotado: 'This gift has been opened many times. To keep reading, get the app.',
+      ceja2: 'Your birth reading', tonal: 'Your Tonal', tonalB: 'Who you are inside',
+      xiuh: 'Your Xiuhtonal', xiuhB: 'What you bring to the world',
+      crea: 'Take your reading with you', creaTexto: 'In the Tonalamatl app, you can see how each day meets your sign, and read your people’s readings too.'
+    }
+  };
+  var q = new URLSearchParams(location.search);
+  var idioma = q.get('en') !== null || (q.get('idioma') || '') === 'en' || (!q.get('idioma') && /^en\b/i.test(navigator.language || '')) ? 'en' : 'es';
+  var t = T[idioma];
+  document.documentElement.lang = idioma;
+  var $ = function (id) { return document.getElementById(id); };
+  var pon = function (id, x) { $(id).textContent = x; };
+  function muestra(id) { ['cargando', 'noHay', 'falla', 'pide', 'lectura'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function el(tag, clase, texto) { var e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+  function texto(v) { return typeof v === 'string' ? v : (v && v.ve) || ''; }
+  pon('txt-cargando', t.cargando); pon('txt-nohay', t.nohay); pon('txt-falla', t.falla);
+  pon('ceja', t.ceja); pon('invita', t.invita); pon('l-fecha', t.fecha); pon('l-hora', t.hora);
+  pon('leer', t.leer); pon('txt-nota', t.nota); pon('ceja2', t.ceja2); pon('h-crea', t.crea); pon('txt-crea', t.creaTexto);
+
+  function api() {
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (local && q.get('api')) return q.get('api').replace(/\/+$/, '');
+    return (document.querySelector('meta[name="tonalamatl-api"]').content || '').replace(/\/+$/, '');
+  }
+  var codigo = location.hash.replace(/^#/, '').toUpperCase();
+  if (!/^[A-HJKMNP-Z2-9]{8}$/.test(codigo) || !api()) { muestra('noHay'); return; }
+  var guardada = null;
+  try { guardada = JSON.parse(localStorage.getItem('regalo-' + codigo) || 'null'); } catch (e) { /* sin almacenamiento */ }
+
+  function seccion(cont, titulo, bajada) {
+    cont.appendChild(el('h2', null, titulo));
+    if (bajada) cont.appendChild(el('p', 'bajada', bajada));
+  }
+  function bloque(cont, b) {
+    var d = el('div', 'bloque'); d.appendChild(el('div', 'tit', b.titulo)); d.appendChild(el('p', null, texto(b.texto))); cont.appendChild(d);
+  }
+  function lista(cont, l) {
+    if (!l) return;
+    var d = el('div', 'bloque'); d.appendChild(el('div', 'tit', l.titulo)); d.appendChild(el('p', 'bajada', l.bajada));
+    (l.personas || []).forEach(function (p) {
+      var x = el('div', 'persona'); var img = el('img'); img.alt = ''; img.src = '/assets/' + p.signo + '.png'; x.appendChild(img);
+      var col = el('div'); x.appendChild(col); col.appendChild(el('h3', null, p.signo)); col.appendChild(el('p', null, texto(p.retrato)));
+      var r = el('p', 'razon'); var b = el('b', null, l.rotulo + '. '); r.appendChild(b); r.appendChild(document.createTextNode(texto(p.razon)));
+      col.appendChild(r); d.appendChild(x);
+    });
+    cont.appendChild(d);
+  }
+  function pinta(v) {
+    var n = v.nacimiento; if (!n) { muestra('falla'); return; }
+    var dia = v.dia || {};
+    pon('signos', (dia.tonal || n.tonal.signo) + (dia.xiuhtonal ? ' · ' + dia.xiuhtonal : ''));
+    var c = $('bloques'); c.textContent = '';
+    seccion(c, t.tonal + ' · ' + n.tonal.signo, t.tonalB);
+    n.tonal.bloques.forEach(function (b) { bloque(c, b); });
+    if (n.guardianes && n.guardianes.animales.length) {
+      seccion(c, n.guardianes.titulo);
+      n.guardianes.animales.forEach(function (a) {
+        var d = el('div', 'bloque'); var h = el('p', 'animal', a.animal); h.appendChild(el('small', null, a.nawatl));
+        d.appendChild(h); d.appendChild(el('p', null, texto(a.texto))); c.appendChild(d);
+      });
+    }
+    if (n.xiuhtonal) { seccion(c, t.xiuh + ' · ' + n.xiuhtonal.signo, t.xiuhB); n.xiuhtonal.bloques.forEach(function (b) { bloque(c, b); }); }
+    if (n.gente) { seccion(c, n.gente.titulo); lista(c, n.gente.fluye); lista(c, n.gente.choca); }
+    muestra('lectura');
+    window.scrollTo(0, 0);
+  }
+  function lee(f, h) {
+    var u = api() + '/v1/regalo/' + codigo + '/lectura?f=' + encodeURIComponent(f) + (h ? '&h=' + encodeURIComponent(h) : '') + '&idioma=' + idioma;
+    $('error').hidden = true;
+    return fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).then(function (r) {
+      if (r.status === 409 || r.status === 429) {
+        $('error').textContent = r.status === 409 ? t.otra : t.agotado; $('error').hidden = false; muestra('pide'); return null;
+      }
+      if (r.status === 404) { muestra('noHay'); return null; }
+      if (!r.ok) throw new Error('estado ' + r.status);
+      return r.json();
+    }).then(function (v) {
+      if (!v) return;
+      try { localStorage.setItem('regalo-' + codigo, JSON.stringify({ f: f, h: h })); } catch (e) { /* sin almacenamiento */ }
+      pinta(v);
+    });
+  }
+  $('forma').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = $('f').value, h = $('h').value;
+    if (!f) return;
+    lee(f, h).catch(function () { muestra('falla'); });
+  });
+  fetch(api() + '/v1/regalo/' + codigo, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' })
+    .then(function (r) {
+      if (r.status === 404) { muestra('noHay'); return null; }
+      if (!r.ok) throw new Error('estado ' + r.status);
+      return r.json();
+    })
+    .then(function (g) {
+      if (!g) return;
+      pon('titulo', g.nombre ? t.de.replace('{n}', g.nombre) : t.sinNombre);
+      if (guardada && guardada.f) return lee(guardada.f, guardada.h || '');
+      muestra('pide');
+    })
+    .catch(function () { muestra('falla'); });
+})();
+</script>
+</body>
+</html>
